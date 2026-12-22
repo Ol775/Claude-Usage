@@ -3,6 +3,12 @@
 Versions follow `MAJOR.MINOR.PATCH` and are currently **beta**. Bump `VERSION` (use `./bump.sh`) with every change:
 **minor** for new features, **patch** for fixes and polish. The build number is the git commit count and rises automatically.
 
+## 0.16.21 – beta (2026-12-22)
+- ChatGPT (Codex) limits are no longer labelled experimental
+- Fixed: a stuck `claude` or `codex` command could stop all refreshing until you restarted the app; they now have a time limit
+- Fixed: a saved history file that couldn't be read was overwritten; it is now kept aside under a new name
+- Fixed: if installing an update failed partway, the old version wasn't put back properly
+
 ## 0.16.20 – beta (2026-11-06)
 - Fix 'Sign in to see limits' when the keychain holds two Claude Code items: look up the login by your user name first
 

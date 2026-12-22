@@ -330,6 +330,37 @@ func runSelfTests() -> Int32 {
     check(plural(1, "response") == "1 response" && plural(2, "response") == "2 responses", "plural")
     check(dayKey(Date(timeIntervalSince1970: 0)).count == 10, "day key shape")
 
+    // A command that never finishes is given up on, also when a child of it keeps the output open
+    let began = Date()
+    let stuck = runCaptured("/bin/sh", ["-c", "sleep 5 & wait"], timeout: 1)
+    check(stuck.timedOut && !stuck.ok && Date().timeIntervalSince(began) < 4, "a stuck command times out")
+    let echoed = runCaptured("/bin/echo", ["hi"], timeout: 5)
+    check(echoed.ok && !echoed.timedOut && echoed.out == Data("hi\n".utf8), "a normal command returns its output")
+
+    // A damaged history file is set aside, not overwritten; older records with fewer fields still load
+    let fm = FileManager.default, tmp = fm.temporaryDirectory.appendingPathComponent("cub-selftest-\(UUID().uuidString)")
+    try? fm.createDirectory(at: tmp, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: tmp) }
+    let bad = tmp.appendingPathComponent("activity.json")
+    try? Data("{not json".utf8).write(to: bad)
+    check(loadSaved([String: DayRecord].self, from: bad) == nil, "a damaged file loads as nothing")
+    let kept = ((try? fm.contentsOfDirectory(atPath: tmp.path)) ?? []).first { $0.hasPrefix("activity.json.damaged-") }
+    check(!fm.fileExists(atPath: bad.path) && kept.flatMap { try? String(contentsOf: tmp.appendingPathComponent($0), encoding: .utf8) } == "{not json", "the damaged file is kept under another name")
+    try? Data(#"{"2026-01-01":{"input":7}}"#.utf8).write(to: bad)
+    check(loadSaved([String: DayRecord].self, from: bad)?["2026-01-01"]?.input == 7, "a record with missing fields still loads")
+
+    // Update swap: a copy that fails partway leaves the old app where it was
+    let new = tmp.appendingPathComponent("new.app"), dest = tmp.appendingPathComponent("dest.app"), backup = tmp.appendingPathComponent("backup.app")
+    for d in [new, dest] { try? fm.createDirectory(at: d, withIntermediateDirectories: true) }
+    try? Data("old".utf8).write(to: dest.appendingPathComponent("old"))
+    try? Data("a".utf8).write(to: new.appendingPathComponent("a"))
+    try? Data("z".utf8).write(to: new.appendingPathComponent("z"))
+    try? fm.setAttributes([.posixPermissions: 0], ofItemAtPath: new.appendingPathComponent("z").path)        // makes the copy fail
+    let swap = tmp.appendingPathComponent("swap.sh")
+    try? Updater.swapScript.write(to: swap, atomically: true, encoding: .utf8)
+    _ = runCaptured("/bin/zsh", [swap.path, "999999", new.path, dest.path, backup.path, "0"], timeout: 20)
+    check((try? fm.contentsOfDirectory(atPath: dest.path)) == ["old"], "a failed update restores the old app")
+
     print(failures == 0 ? "OK – \(checks) checks passed" : "\(failures) of \(checks) checks FAILED")
     return failures == 0 ? 0 : 1
 }

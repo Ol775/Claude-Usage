@@ -326,6 +326,24 @@ extension Updater {
         return (app, nil)
     }
 
+    /// Waits for the running app to quit, swaps in the new build (keeping the old one as a backup), then relaunches.
+    /// A copy that fails partway is removed before the old app goes back, or the old app would land inside it.
+    static let swapScript = """
+    #!/bin/zsh
+    PID="$1"; NEW="$2"; DEST="$3"; BACKUP="$4"; RELAUNCH="$5"
+    while kill -0 "$PID" 2>/dev/null; do sleep 0.3; done
+    rm -rf "$BACKUP"
+    if [ -d "$DEST" ] && ! mv "$DEST" "$BACKUP"; then
+      [ "$RELAUNCH" = "1" ] && open "$DEST"
+      exit 1
+    fi
+    if ! cp -R "$NEW" "$DEST"; then
+      rm -rf "$DEST"
+      [ -d "$BACKUP" ] && mv "$BACKUP" "$DEST"
+    fi
+    [ "$RELAUNCH" = "1" ] && open "$DEST"
+    """
+
     /// Hands a built app to a helper that waits for this app to quit, swaps it in (keeping the old one as a backup)
     /// and relaunches. Returns an error message, or nil once the hand-off has started – the caller should then quit.
     /// `dest` / `relaunch` exist so the flow can be tested without touching the installed app.
@@ -337,21 +355,7 @@ extension Updater {
         let backup = cachesDir.appendingPathComponent("previous/Claude Usage.app")
         try? fm.createDirectory(at: backup.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let script = app.deletingLastPathComponent().appendingPathComponent("swap.sh")
-        let body = """
-        #!/bin/zsh
-        # waits for the running app to quit, swaps in the new build (keeping the old one as a backup), then relaunches
-        PID="$1"; NEW="$2"; DEST="$3"; BACKUP="$4"; RELAUNCH="$5"
-        while kill -0 "$PID" 2>/dev/null; do sleep 0.3; done
-        rm -rf "$BACKUP"
-        [ -d "$DEST" ] && mv "$DEST" "$BACKUP"
-        if cp -R "$NEW" "$DEST"; then
-          [ "$RELAUNCH" = "1" ] && open "$DEST"
-        else
-          [ -d "$BACKUP" ] && mv "$BACKUP" "$DEST"
-          [ "$RELAUNCH" = "1" ] && open "$DEST"
-        fi
-        """
-        guard (try? body.write(to: script, atomically: true, encoding: .utf8)) != nil else { return "Couldn’t prepare the installer." }
+        guard (try? swapScript.write(to: script, atomically: true, encoding: .utf8)) != nil else { return "Couldn’t prepare the installer." }
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/zsh")
         p.arguments = [script.path, String(ProcessInfo.processInfo.processIdentifier), app.path, dest.path, backup.path, relaunch ? "1" : "0"]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice

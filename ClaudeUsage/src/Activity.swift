@@ -114,6 +114,18 @@ struct DayRecord: Codable {
     var billable: Int { input + output + cacheWrite }
 }
 
+extension DayRecord {
+    /// A field missing from the saved file takes its default, so adding one later doesn't make old history unreadable.
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ v: inout T, _ k: CodingKeys) throws { if let x = try c.decodeIfPresent(T.self, forKey: k) { v = x } }
+        try read(&input, .input); try read(&output, .output); try read(&cacheWrite, .cacheWrite); try read(&cacheRead, .cacheRead)
+        try read(&prompts, .prompts); try read(&responses, .responses); try read(&toolCalls, .toolCalls); try read(&sessions, .sessions)
+        try read(&cost, .cost); try read(&models, .models); try read(&modelCost, .modelCost); try read(&projects, .projects)
+    }
+}
+
 /// Daily aggregates saved to disk. Days still present in Claude Code's logs are refreshed from them each scan;
 /// older days are kept as saved, so history (and the yearly view and forecasts) outlives the logs.
 final class ActivityStore {
@@ -123,7 +135,7 @@ final class ActivityStore {
     private let lock = NSLock()
 
     init() {
-        if let d = try? Data(contentsOf: url) { days = (try? JSONDecoder().decode([String: DayRecord].self, from: d)) ?? [:] }
+        days = loadSaved([String: DayRecord].self, from: url) ?? [:]
     }
 
     @discardableResult

@@ -15,7 +15,7 @@
 
 <p align="center"><a href="#features">Features</a> · <a href="#tour">Tour</a> · <a href="#install">Install</a> · <a href="#faq">FAQ</a> · <a href="#roadmap">Roadmap</a> · <a href="https://claude-usage.peacock665.dev/demo">Live demo</a> · <a href="#security-and-privacy">Security</a></p>
 
-**Claude Usage** is a free, open-source Mac app that shows your **Claude Code session and weekly usage limits** in the menu bar, with reset times, forecasts of when you'll hit the limit, and charts of your token usage. It's a native Swift and SwiftUI app for macOS 13 and later (the download runs natively on both Apple silicon and Intel Macs), with Light, Dark and OLED black themes. Current version: <!--v-->v0.16.20 beta<!--/v-->.
+**Claude Usage** is a free, open-source Mac app that shows your **Claude Code session and weekly usage limits** in the menu bar, with reset times, forecasts of when you'll hit the limit, and charts of your token usage. It's a native Swift and SwiftUI app for macOS 13 and later (the download runs natively on both Apple silicon and Intel Macs), with Light, Dark and OLED black themes. Current version: <!--v-->v0.16.21 beta<!--/v-->.
 
 Keep an eye on how much of your Claude plan (Pro or Max) you've used, avoid hitting the limit mid-task, and see what your usage would cost at API prices. The source is in [`ClaudeUsage/`](ClaudeUsage).
 
@@ -30,7 +30,7 @@ Keep an eye on how much of your Claude plan (Pro or Max) you've used, avoid hitt
 - **Reports, Insights and Usage**: token charts, API-equivalent cost, per-model and per-project breakdowns
 - A **menu bar item you design**, with alert thresholds and quiet hours
 - **Light, Dark and OLED black**, plus any custom colour
-- **Experimental ChatGPT (Codex) limits** for paid plans, next to Claude's
+- **ChatGPT (Codex) limits** for paid plans, next to Claude's
 - **Signed in-app updates**, in English, German, French and Spanish, built for VoiceOver
 
 <details>
@@ -54,9 +54,9 @@ Keep an eye on how much of your Claude plan (Pro or Max) you've used, avoid hitt
 - Menu bar display options, configurable alert thresholds, **quiet hours** and **Snooze 1 Hour** / **Open Dashboard** buttons on alerts
 - Optional local profile photo
 
-### ChatGPT, experimental
+### ChatGPT
 
-- Optional, **experimental** **ChatGPT (Codex) usage** for paid plans: connect through OpenAI's Codex CLI sign-in to see your Codex limits next to Claude's – on the Overview, in the menu bar menu, as a menu bar item (`G 34%`) and on the forecast and report charts
+- Optional **ChatGPT (Codex) usage** for paid plans: connect through OpenAI's Codex CLI sign-in to see your Codex limits next to Claude's – on the Overview, in the menu bar menu, as a menu bar item (`G 34%`) and on the forecast and report charts
 
 ### Data and other computers
 
@@ -98,7 +98,7 @@ Light, Dark, **OLED black** or follow the system, six colour themes plus any cus
 
 Pick the items, labels and colours, with a live preview of what the menu bar will show, or start from a preset.
 
-### ChatGPT next to Claude *(experimental)*
+### ChatGPT next to Claude
 
 <a href="docs/feature-chatgpt.gif"><img src="docs/feature-chatgpt.gif" alt="The Overview before and after connecting ChatGPT: Codex 5-hour and weekly limits appear beneath the Claude cards" width="900"></a>
 
@@ -217,7 +217,7 @@ The app forecasts it from your recent pace and warns you with a notification bef
 <details>
 <summary><b>Can it show my ChatGPT usage too?</b></summary>
 
-Yes, as an **experimental** option, for **paid** ChatGPT plans (Plus, Pro, Business or Enterprise). Install OpenAI's [Codex CLI](https://github.com/openai/codex) (`brew install codex`), then choose **Settings → Account → ChatGPT → Connect**. It shows your Codex usage limits (a 5-hour and a weekly window) next to Claude's. Free plans aren't supported. Nothing is read until you connect, and the app only reads Codex's saved sign-in to ask ChatGPT for your limits – it never changes, copies or stores it.
+Yes, as an option, for **paid** ChatGPT plans (Plus, Pro, Business or Enterprise). Install OpenAI's [Codex CLI](https://github.com/openai/codex) (`brew install codex`), then choose **Settings → Account → ChatGPT → Connect**. It shows your Codex usage limits (a 5-hour and a weekly window) next to Claude's. Free plans aren't supported. Nothing is read until you connect, and the app only reads Codex's saved sign-in to ask ChatGPT for your limits – it never changes, copies or stores it.
 
 </details>
 

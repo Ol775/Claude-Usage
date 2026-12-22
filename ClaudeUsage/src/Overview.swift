@@ -105,9 +105,6 @@ struct ChatGPTSection: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text("ChatGPT").font(AppFont.title3.bold())
-                Text("EXPERIMENTAL").font(AppFont.system(size: 9, weight: .bold)).foregroundStyle(Color.orange)
-                    .padding(.horizontal, 7).padding(.vertical, 3).background(Capsule().fill(Color.orange.opacity(0.18)))
-                    .help("ChatGPT usage is experimental: the paid-plan limits have only been verified with sample data.")
                 Text("Codex limits").font(AppFont.caption).foregroundStyle(.secondary)
                 if !g.plan.isEmpty {
                     Text("\(g.plan.uppercased()) PLAN").font(AppFont.system(size: 9, weight: .bold)).foregroundStyle(Color.brand)
@@ -245,7 +242,7 @@ struct OnboardingCard: View {
                 if store.loginBusy { ProgressView().controlSize(.small) }
                 else { Button("Sign In") { store.actions.signIn() }.buttonStyle(.borderedProminent).disabled(!hasClaude) }
             }
-            Text("Optional and experimental: add ChatGPT (Codex) usage later in Settings → Account. Everything stays on your Mac.")
+            Text("Optional: add ChatGPT (Codex) usage later in Settings → Account. Everything stays on your Mac.")
                 .font(AppFont.footnote).foregroundStyle(.secondary)
         }
         .padding(20).card()

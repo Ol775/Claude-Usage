@@ -21,16 +21,25 @@ extension Limit {
     var window: TimeInterval { kind == .session ? 5 * 3600 : 7 * 86400 }
 }
 
+/// Reads a saved history file. One that is there but can't be read or decoded is set aside under a new name,
+/// so the next save can't overwrite it.
+func loadSaved<T: Decodable>(_ type: T.Type, from url: URL, decoder: JSONDecoder = JSONDecoder()) -> T? {
+    guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+    if let d = try? Data(contentsOf: url), let v = try? decoder.decode(type, from: d) { return v }
+    let aside = url.appendingPathExtension("damaged-\(Int(Date().timeIntervalSince1970))")
+    try? FileManager.default.moveItem(at: url, to: aside)
+    AppLog.write("Couldn't read \(url.lastPathComponent); kept as \(aside.lastPathComponent)")
+    return nil
+}
+
 final class History {
     static let shared = History()
     private(set) var samples: [Sample] = []
     private let url = supportDir().appendingPathComponent("history.json")
 
     init() {
-        if let d = try? Data(contentsOf: url) {
-            let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
-            samples = (try? dec.decode([Sample].self, from: d)) ?? []
-        }
+        let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
+        samples = loadSaved([Sample].self, from: url, decoder: dec) ?? []
     }
 
     /// Records the current readings. Returns true if a sample was stored.

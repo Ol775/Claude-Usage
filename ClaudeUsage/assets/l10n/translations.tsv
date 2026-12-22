@@ -29,8 +29,8 @@ Finish signing in using the browser window.	Schließe die Anmeldung im Browserfe
 Cancel	Abbrechen	Annuler	Cancelar
 Sign in with Claude	Mit Claude anmelden	Se connecter avec Claude	Iniciar sesión con Claude
 Sign In	Anmelden	Se connecter	Iniciar sesión
-ChatGPT (experimental)	ChatGPT (experimentell)	ChatGPT (expérimental)	ChatGPT (experimental)
-Show ChatGPT usage (experimental)	ChatGPT-Nutzung anzeigen (experimentell)	Afficher l’utilisation de ChatGPT (expérimental)	Mostrar el uso de ChatGPT (experimental)
+ChatGPT	ChatGPT	ChatGPT	ChatGPT
+Show ChatGPT usage	ChatGPT-Nutzung anzeigen	Afficher l’utilisation de ChatGPT	Mostrar el uso de ChatGPT
 See your ChatGPT (Codex) limits next to Claude’s. Needs a paid ChatGPT plan. Nothing is read until you connect.	Zeigt deine ChatGPT-Limits (Codex) neben denen von Claude. Erfordert ein kostenpflichtiges ChatGPT-Abo. Bis zur Verbindung wird nichts gelesen.	Affichez vos limites ChatGPT (Codex) à côté de celles de Claude. Nécessite un abonnement ChatGPT payant. Rien n’est lu avant la connexion.	Ve tus límites de ChatGPT (Codex) junto a los de Claude. Requiere un plan de pago de ChatGPT. No se lee nada hasta que te conectes.
 Connect…	Verbinden …	Connecter…	Conectar…
 Finish signing in to ChatGPT using the browser window.	Schließe die ChatGPT-Anmeldung im Browserfenster ab.	Terminez la connexion à ChatGPT dans la fenêtre du navigateur.	Termina de iniciar sesión en ChatGPT en la ventana del navegador.
@@ -72,7 +72,7 @@ Current session	Aktuelle Sitzung	Session en cours	Sesión actual
 How much of the session limit you’ve used.	Wie viel vom Sitzungslimit du verbraucht hast.	La part de la limite de session déjà utilisée.	Cuánto del límite de sesión has usado.
 Weekly limit	Wochenlimit	Limite hebdomadaire	Límite semanal
 How much of the weekly limit you’ve used.	Wie viel vom Wochenlimit du verbraucht hast.	La part de la limite hebdomadaire déjà utilisée.	Cuánto del límite semanal has usado.
-ChatGPT usage (experimental)	ChatGPT-Nutzung (experimentell)	Utilisation de ChatGPT (expérimental)	Uso de ChatGPT (experimental)
+ChatGPT usage	ChatGPT-Nutzung	Utilisation de ChatGPT	Uso de ChatGPT
 Your ChatGPT limit, shown as G 12%.	Dein ChatGPT-Limit, angezeigt als G 12 %.	Votre limite ChatGPT, affichée sous la forme G 12 %.	Tu límite de ChatGPT, mostrado como G 12 %.
 Tokens today	Tokens heute	Jetons aujourd’hui	Tokens hoy
 Input, output and cache-write tokens used today.	Heute genutzte Eingabe-, Ausgabe- und Cache-Schreib-Tokens.	Jetons d’entrée, de sortie et d’écriture en cache utilisés aujourd’hui.	Tokens de entrada, salida y escritura en caché usados hoy.

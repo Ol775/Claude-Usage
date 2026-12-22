@@ -256,7 +256,7 @@ final class App: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
             let s = scan()
             var acct: Account?
             var fetched: (limits: [Limit], error: String?)?
-            if needFetch { acct = fetchAccount(); fetched = acct!.loggedIn ? fetchLimits() : ([], "Sign in to see your limits") }
+            if needFetch, let a = fetchAccount() { acct = a; fetched = a.loggedIn ? fetchLimits() : ([], "Sign in to see your limits") }   // no answer: keep what is shown, retry next time
             let gpt: ChatGPTState? = needFetch && wantGPT ? ChatGPT.fetch() : nil
             DispatchQueue.main.async {
                 self.refreshing = false
@@ -587,7 +587,7 @@ final class App: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
                 guard let self = self else { return }
                 self.loginProcess = nil; self.store.loginBusy = false; self.lastFetch = .distantPast; self.refresh()
                 DispatchQueue.global().async {
-                    let a = fetchAccount()
+                    guard let a = fetchAccount() else { return }
                     DispatchQueue.main.async { if a.loggedIn { self.notify("Signed in to Claude", "Welcome, \(a.name). Your limits are now showing in the menu bar.", system: true) } }
                 }
             }
@@ -895,7 +895,7 @@ if CommandLine.arguments.contains("--snapshot") {
     _ = NSApplication.shared
     App.notificationsEnabled = false
     let d = App()
-    d.store.account = fetchAccount()
+    d.store.account = fetchAccount() ?? Account()
     let fl = fetchLimits(); d.store.limits = fl.limits; d.store.limitError = fl.error
     d.store.samples = History.shared.samples
     d.build(scan())

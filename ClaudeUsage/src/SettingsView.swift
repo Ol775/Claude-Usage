@@ -218,9 +218,9 @@ struct SettingsPage: View {
     /// Optional ChatGPT usage, read through OpenAI's Codex CLI sign-in (works with free and paid ChatGPT accounts).
     @ViewBuilder private var chatgptGroup: some View {
         let g = store.chatgpt
-        SGroup(title: "ChatGPT (experimental)", footer: "Experimental: the paid-plan limits have so far only been checked with sample data, so numbers may be missing or off. Shows your Codex usage limits for a paid ChatGPT plan, using the sign-in saved by OpenAI’s Codex CLI (install with “brew install codex”). Claude Usage only reads it to ask ChatGPT for your limits – it never changes, copies or stores your ChatGPT login.") {
+        SGroup(title: "ChatGPT", footer: "Shows your Codex usage limits for a paid ChatGPT plan, using the sign-in saved by OpenAI’s Codex CLI (install with “brew install codex”). Claude Usage only reads it to ask ChatGPT for your limits – it never changes, copies or stores your ChatGPT login.") {
             if !settings.chatgptEnabled {
-                SRow(title: "Show ChatGPT usage (experimental)", subtitle: "See your ChatGPT (Codex) limits next to Claude’s. Needs a paid ChatGPT plan. Nothing is read until you connect.") {
+                SRow(title: "Show ChatGPT usage", subtitle: "See your ChatGPT (Codex) limits next to Claude’s. Needs a paid ChatGPT plan. Nothing is read until you connect.") {
                     Button("Connect…") { store.actions.connectChatGPT() }.buttonStyle(.borderedProminent)
                 }
             } else if store.chatgptBusy {
@@ -403,8 +403,8 @@ struct SettingsPage: View {
                 SDivider()
                 SRow(title: "Weekly limit", subtitle: "How much of the weekly limit you’ve used.") { Toggle(L("Weekly limit"), isOn: $settings.menuShowWeekly).labelsHidden().toggleStyle(.switch) }
                 SDivider()
-                SRow(title: "ChatGPT usage (experimental)", subtitle: settings.chatgptEnabled ? "Your ChatGPT limit, shown as G 12%." : "Connect ChatGPT in Settings → Account first.") {
-                    Toggle(L("ChatGPT usage (experimental)"), isOn: $settings.menuShowChatGPT).labelsHidden().toggleStyle(.switch).disabled(!settings.chatgptEnabled)
+                SRow(title: "ChatGPT usage", subtitle: settings.chatgptEnabled ? "Your ChatGPT limit, shown as G 12%." : "Connect ChatGPT in Settings → Account first.") {
+                    Toggle(L("ChatGPT usage"), isOn: $settings.menuShowChatGPT).labelsHidden().toggleStyle(.switch).disabled(!settings.chatgptEnabled)
                 }
                 SDivider()
                 SRow(title: "Tokens today", subtitle: "Input, output and cache-write tokens used today.") { Toggle(L("Tokens today"), isOn: $settings.menuShowTokens).labelsHidden().toggleStyle(.switch) }

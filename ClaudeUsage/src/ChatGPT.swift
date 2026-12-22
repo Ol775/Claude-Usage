@@ -33,14 +33,10 @@ enum ChatGPT {
     @discardableResult
     static func runCodex(_ args: [String]) -> (ok: Bool, out: Data) {
         guard let bin = codexBinary() else { return (false, Data()) }
-        let p = Process(); p.executableURL = URL(fileURLWithPath: bin); p.arguments = args
         var env = ProcessInfo.processInfo.environment
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:\(NSHomeDirectory())/.local/bin"
-        p.environment = env
-        let pipe = Pipe(); p.standardOutput = pipe; p.standardError = Pipe()
-        do { try p.run() } catch { return (false, Data()) }
-        let out = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
-        return (p.terminationStatus == 0, out)
+        let r = runCaptured(bin, args, env: env, timeout: 20)
+        return (r.ok, r.out)
     }
 
     /// "5-hour", "weekly", "monthly" from a window length.
@@ -145,10 +141,8 @@ final class GPTHistory {
     private let url = supportDir().appendingPathComponent("chatgpt-history.json")
 
     init() {
-        if let d = try? Data(contentsOf: url) {
-            let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
-            samples = (try? dec.decode([GPTSample].self, from: d)) ?? []
-        }
+        let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
+        samples = loadSaved([GPTSample].self, from: url, decoder: dec) ?? []
     }
 
     @discardableResult

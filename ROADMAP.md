@@ -13,7 +13,7 @@ Claude Usage reached **beta** in v0.10.0. This page records what the alpha deliv
 | # | Item | Result |
 |---|------|--------|
 | 1 | Release-based updater | Downloads the release DMG, verifies an offline Ed25519 signature bound to the version plus the SHA-256, no developer tools needed, no source-build fallback. |
-| 2 | ChatGPT (Codex) usage | Shipped as **experimental**: the paid-plan limits are only verified with sample data. Free plans are unsupported and hidden. |
+| 2 | ChatGPT (Codex) usage | Shipped. Free plans are unsupported and hidden. |
 | 3 | Resilience to API changes | Tolerant parsing; if a response changes shape the app keeps the last reading and says so. |
 | 4 | Automated tests and CI | 67 built-in checks (`--selftest`) run by GitHub Actions on every push, on macOS 14, 15 and the latest. |
 | 5 | Performance | 100 MB of logs scans in about 1.2 s (cached afterwards), ~155 MB peak memory, 0% CPU idle. |
@@ -61,7 +61,6 @@ The biggest gap is that most testing happened on one Mac.
 - ✅ Notification actions (Snooze 1 Hour, Open Dashboard) and quiet hours (0.13.0).
 - ✅ **Personalisation** (0.11.0): five fonts including a built-in OpenDyslexic, four text sizes, a custom accent colour, card corner styles, a greeting name, a menu bar icon in any colour, and your profile picture in the sidebar.
 - ✅ **Other computers** (0.16.0): Settings → Data → Other computers counts Claude Code logs synced from another machine, with a [Windows helper](windows/README.md) script that copies a PC's logs into a synced folder (guide linked from the app in 0.16.1).
-- ChatGPT graduates from experimental if verified (B1), with a screenshot refresh.
 - Optional: a WidgetKit widget and Shortcuts support (these need Xcode, which isn't installed on the build Mac).
 
 ### B5. Community and project hygiene ✅

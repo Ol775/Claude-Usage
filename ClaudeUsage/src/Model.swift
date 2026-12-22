@@ -40,12 +40,8 @@ func fetchLimits() -> (limits: [Limit], error: String?) {
     // same service name and another account (e.g. "unknown") that has no claudeAiOauth, so ask for yours first, then any.
     var token: String?
     for account in [NSUserName(), nil] {
-        let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/security")
-        p.arguments = ["find-generic-password", "-s", "Claude Code-credentials"] + (account.map { ["-a", $0] } ?? []) + ["-w"]
-        let pipe = Pipe(); p.standardOutput = pipe; p.standardError = Pipe()
-        do { try p.run() } catch { return ([], "Can't read Claude Code login") }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 10) { if p.isRunning { p.terminate() } }   // never hang on a keychain prompt
-        let out = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
+        let r = runCaptured("/usr/bin/security", ["find-generic-password", "-s", "Claude Code-credentials"] + (account.map { ["-a", $0] } ?? []) + ["-w"], timeout: 10)   // never hang on a keychain prompt
+        let out = r.out
         if let cred = try? JSONSerialization.jsonObject(with: out) as? [String: Any],
            let oauth = cred["claudeAiOauth"] as? [String: Any], let t = oauth["accessToken"] as? String { token = t; break }
     }
@@ -112,22 +108,37 @@ func trustedExecutable(_ paths: [String]) -> String? {
     return nil
 }
 
+/// Runs a command and collects its output, giving up after `timeout` seconds: a stuck tool must never freeze refreshing.
+/// Returns after the limit even if something the command started is still holding its output open.
+func runCaptured(_ exe: String, _ args: [String], env: [String: String]? = nil, timeout: TimeInterval) -> (ok: Bool, out: Data, timedOut: Bool) {
+    let p = Process(); p.executableURL = URL(fileURLWithPath: exe); p.arguments = args
+    if let env = env { p.environment = env }
+    let pipe = Pipe(); p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
+    let done = DispatchGroup()
+    done.enter(); p.terminationHandler = { _ in done.leave() }
+    do { try p.run() } catch { return (false, Data(), false) }
+    var out = Data()
+    done.enter(); DispatchQueue.global().async { out = pipe.fileHandleForReading.readDataToEndOfFile(); done.leave() }
+    if done.wait(timeout: .now() + timeout) == .timedOut {
+        if p.isRunning { kill(p.processIdentifier, SIGKILL) }
+        return (false, Data(), true)
+    }
+    return (p.terminationStatus == 0, out, false)
+}
+
 @discardableResult
-func runClaude(_ args: [String]) -> (ok: Bool, out: Data) {
-    guard let bin = claudeBinary() else { return (false, Data()) }
-    let p = Process(); p.executableURL = URL(fileURLWithPath: bin); p.arguments = args
+func runClaude(_ args: [String]) -> (ok: Bool, out: Data, timedOut: Bool) {
+    guard let bin = claudeBinary() else { return (false, Data(), false) }
     var env = ProcessInfo.processInfo.environment
     env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:\(NSHomeDirectory())/.local/bin"      // fixed order: your own folder last
-    p.environment = env
-    let pipe = Pipe(); p.standardOutput = pipe; p.standardError = Pipe()
-    do { try p.run() } catch { return (false, Data()) }
-    let out = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
-    return (p.terminationStatus == 0, out)
+    return runCaptured(bin, args, env: env, timeout: 20)
 }
 
 /// Account info from Claude Code's own `claude auth status` (no token handling here).
-func fetchAccount() -> Account {
+/// Nil when it didn't answer in time: that says nothing about whether you're signed in.
+func fetchAccount() -> Account? {
     let r = runClaude(["auth", "status", "--json"])
+    if r.timedOut { AppLog.write("claude auth status timed out"); return nil }
     guard let d = try? JSONSerialization.jsonObject(with: r.out) as? [String: Any] else { return Account() }
     var a = Account()
     a.loggedIn = d["loggedIn"] as? Bool ?? false
@@ -135,4 +146,3 @@ func fetchAccount() -> Account {
     a.plan = (d["subscriptionType"] as? String)?.capitalized ?? ""
     return a
 }
-
