@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-10",
+  "updated": "2026-12-22",
   "note": "$ per million tokens; cache writes are 1.25x input. Haiku 5.5 prices are x5 for prompts over 100k tokens (longMultiplier). Edit this file to update prices without an app release.",
   "models": [
     {
@@ -37,6 +37,12 @@
       "input": 10.0,
       "output": 50.0,
       "cacheRead": 1.0
+    },
+    {
+      "prefix": "claude-opus-5-6",
+      "input": 4.0,
+      "output": 20.0,
+      "cacheRead": 0.2
     },
     {
       "prefix": "claude-opus-5-5",
@@ -85,6 +91,12 @@
       "input": 15.0,
       "output": 75.0,
       "cacheRead": 1.5
+    },
+    {
+      "prefix": "claude-sonnet-5-6",
+      "input": 2.0,
+      "output": 10.0,
+      "cacheRead": 0.1
     },
     {
       "prefix": "claude-sonnet-5-5",
